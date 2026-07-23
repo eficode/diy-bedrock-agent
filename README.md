@@ -40,7 +40,7 @@ The agent implements a simple loop:
    python bedrock_agent.py anthropic.claude-haiku-4-5-20251001-v1:0
 
    # Or set via environment variable
-   export BEDROCK_MODEL_ID=anthropic.claude-opus-4-5-20251101-v1:0
+   export BEDROCK_MODEL_ID=anthropic.claude-sonnet-4-5-20250929-v1:0
    python bedrock_agent.py
    ```
 
@@ -91,12 +91,14 @@ Agentti: I've successfully updated the hello_world function...
 
 ## Model
 
-Uses `anthropic.claude-sonnet-4-5-20250929-v1:0` (Claude Sonnet 4.5) by default. Available Anthropic models on Bedrock:
-- `anthropic.claude-opus-4-5-20251101-v1:0` (Claude Opus 4.5 - most capable)
-- `anthropic.claude-sonnet-4-5-20250929-v1:0` (Claude Sonnet 4.5 - balanced)
-- `anthropic.claude-haiku-4-5-20251001-v1:0` (Claude Haiku 4.5 - fastest)
-- `anthropic.claude-sonnet-4-20250514-v1:0` (Claude Sonnet 4)
-- `anthropic.claude-3-7-sonnet-20250219-v1:0` (Claude 3.7 Sonnet)
+Uses `eu.anthropic.claude-sonnet-4-5-20250929-v1:0` by default, invoked via a cross-region inference profile.
+
+Newer Claude models on Bedrock require invocation via an inference profile ID (prefixed `eu.`/`us.`/`global.`) rather than the bare model ID — a bare model ID fails with "on-demand throughput isn't supported." Model availability can vary by AWS account, so if you hit a `ValidationException` on invoke, check which models and inference profiles your account actually has access to:
+
+```bash
+aws bedrock list-foundation-models --region "$AWS_REGION" --by-provider anthropic
+aws bedrock list-inference-profiles --region "$AWS_REGION"
+```
 
 ## Key Insight
 

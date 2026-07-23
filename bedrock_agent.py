@@ -37,7 +37,7 @@ TOOLS = [
     },
     {
         "name": "edit_file",
-        "description": "Edit a file by replacing old_str with new_str. The old_str must match exactly.",
+        "description": "Edit an existing file by replacing old_str with new_str. The old_str must match exactly. Fails if the file does not exist.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -56,11 +56,31 @@ TOOLS = [
             },
             "required": ["path", "old_str", "new_str"]
         }
+    },
+    {
+        "name": "write_file",
+        "description": "Create a new file with the given content, or overwrite an existing one. Use this to create files that don't exist yet.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "description": "The path to the file to write"
+                },
+                "content": {
+                    "type": "string",
+                    "description": "The content to write to the file"
+                }
+            },
+            "required": ["path", "content"]
+        }
     }
 ]
 
 
 def read_file(path: str) -> str:
+    if not os.path.isfile(path):
+        return f"Error: file '{path}' does not exist"
     with open(path, 'r') as f:
         return f.read()
 
@@ -75,6 +95,9 @@ def list_files(path: str = ".") -> str:
 
 
 def edit_file(path: str, old_str: str, new_str: str) -> str:
+    if not os.path.isfile(path):
+        return f"Error: file '{path}' does not exist. Use write_file to create it first."
+
     with open(path, 'r') as f:
         content = f.read()
 
@@ -89,10 +112,18 @@ def edit_file(path: str, old_str: str, new_str: str) -> str:
     return f"Successfully replaced text in {path}"
 
 
+def write_file(path: str, content: str) -> str:
+    with open(path, 'w') as f:
+        f.write(content)
+
+    return f"Successfully wrote {len(content)} characters to {path}"
+
+
 TOOL_FUNCTIONS = {
     "read_file": read_file,
     "list_files": list_files,
-    "edit_file": edit_file
+    "edit_file": edit_file,
+    "write_file": write_file
 }
 
 
@@ -101,7 +132,10 @@ def execute_tool(tool_name: str, tool_input: dict) -> str:
         return f"Unknown tool: {tool_name}"
 
     func = TOOL_FUNCTIONS[tool_name]
-    return func(**tool_input)
+    try:
+        return func(**tool_input)
+    except Exception as e:
+        return f"Error: {e}"
 
 
 class BedrockAgent:
@@ -184,7 +218,7 @@ def main():
 
     print(f"Malli: {agent.model_id}")
     print(f"Sijainti: {os.getenv('AWS_REGION', 'us-east-1')}")
-    print("Työkalut: read_file, list_files, edit_file")
+    print("Työkalut: read_file, list_files, edit_file, write_file")
     print("=" * 50)
     print()
 
